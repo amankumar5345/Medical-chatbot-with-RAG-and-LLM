@@ -1,0 +1,1 @@
+- [Vercel serverless builds](vercel-serverless-builds.md) — Vite builds need workflow-independent defaults plus a serverless API adapter and `/api` rewrites.

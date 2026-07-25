@@ -1,0 +1,336 @@
+openapi: 3.1.0
+info:
+  # Do not change the title, if the title changes, the import paths will be broken
+  title: Api
+  version: 0.1.0
+  description: API specification
+servers:
+  - url: /api
+    description: Base API path
+tags:
+  - name: health
+    description: Health operations
+  - name: movies
+    description: Movie catalog and analysis
+  - name: analysis
+    description: Review analysis operations
+paths:
+  /healthz:
+    get:
+      operationId: healthCheck
+      tags: [health]
+      summary: Health check
+      description: Returns server health status
+      responses:
+        "200":
+          description: Healthy
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/HealthStatus"
+  /dashboard/summary:
+    get:
+      operationId: getDashboardSummary
+      tags: [movies]
+      summary: Get dashboard summary
+      responses:
+        "200":
+          description: Dashboard summary
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardSummary"
+  /movies:
+    get:
+      operationId: listMovies
+      tags: [movies]
+      summary: Search movie catalog
+      parameters:
+        - in: query
+          name: query
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: genre
+          required: false
+          schema:
+            type: string
+        - in: query
+          name: sort
+          required: false
+          schema:
+            type: string
+            enum: [rating, sentiment, recent]
+      responses:
+        "200":
+          description: Movie results
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Movie"
+  /movies/{movieId}/analysis:
+    get:
+      operationId: getMovieAnalysis
+      tags: [movies]
+      summary: Get analysis for a movie
+      parameters:
+        - in: path
+          name: movieId
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Movie analysis
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MovieAnalysis"
+        "404":
+          description: Movie not found
+  /analysis/reviews:
+    post:
+      operationId: analyzeReview
+      tags: [analysis]
+      summary: Analyze a review
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ReviewAnalysisInput"
+      responses:
+        "200":
+          description: Review analysis result
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ReviewAnalysis"
+  /movies/compare:
+    post:
+      operationId: compareMovies
+      tags: [movies]
+      summary: Compare two movies
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/MovieCompareInput"
+      responses:
+        "200":
+          description: Movie comparison
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/MovieComparison"
+components:
+  schemas:
+    HealthStatus:
+      type: object
+      properties:
+        status:
+          type: string
+      required:
+        - status
+    DashboardSummary:
+      type: object
+      required: [moviesTracked, reviewsAnalyzed, averageRating, positiveShare, weeklyTrend]
+      properties:
+        moviesTracked:
+          type: integer
+        reviewsAnalyzed:
+          type: integer
+        averageRating:
+          type: number
+        positiveShare:
+          type: number
+        weeklyTrend:
+          type: array
+          items:
+            $ref: "#/components/schemas/TrendPoint"
+        topThemes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Theme"
+    TrendPoint:
+      type: object
+      required: [label, positive, negative, total]
+      properties:
+        label:
+          type: string
+        positive:
+          type: number
+        negative:
+          type: number
+        total:
+          type: integer
+    Theme:
+      type: object
+      required: [label, count, sentiment]
+      properties:
+        label:
+          type: string
+        count:
+          type: integer
+        sentiment:
+          type: string
+          enum: [positive, negative, mixed]
+    Movie:
+      type: object
+      required: [id, title, year, genre, rating, reviewCount, sentimentScore, sentimentLabel, posterUrl, accent]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        year:
+          type: integer
+        genre:
+          type: string
+        rating:
+          type: number
+        reviewCount:
+          type: integer
+        sentimentScore:
+          type: number
+        sentimentLabel:
+          type: string
+          enum: [positive, mixed, negative]
+        posterUrl:
+          type: string
+        accent:
+          type: string
+        synopsis:
+          type: string
+    MovieAnalysis:
+      type: object
+      required: [movie, sentimentBreakdown, themes, highlights, recentReviews]
+      properties:
+        movie:
+          $ref: "#/components/schemas/Movie"
+        sentimentBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/SentimentBucket"
+        themes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Theme"
+        highlights:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewHighlight"
+        recentReviews:
+          type: array
+          items:
+            $ref: "#/components/schemas/ReviewHighlight"
+    SentimentBucket:
+      type: object
+      required: [label, value, color]
+      properties:
+        label:
+          type: string
+          enum: [positive, mixed, negative]
+        value:
+          type: number
+        color:
+          type: string
+    ReviewHighlight:
+      type: object
+      required: [id, quote, sentiment, score, source, date]
+      properties:
+        id:
+          type: string
+        quote:
+          type: string
+        sentiment:
+          type: string
+          enum: [positive, mixed, negative]
+        score:
+          type: number
+        source:
+          type: string
+        date:
+          type: string
+        author:
+          type: string
+    ReviewAnalysisInput:
+      type: object
+      required: [review]
+      properties:
+        review:
+          type: string
+          minLength: 12
+        movieTitle:
+          type: string
+    ReviewAnalysis:
+      type: object
+      required: [sentiment, confidence, score, summary, themes, signals]
+      properties:
+        sentiment:
+          type: string
+          enum: [positive, mixed, negative]
+        confidence:
+          type: number
+        score:
+          type: number
+        summary:
+          type: string
+        themes:
+          type: array
+          items:
+            $ref: "#/components/schemas/Theme"
+        signals:
+          type: array
+          items:
+            $ref: "#/components/schemas/Signal"
+    Signal:
+      type: object
+      required: [phrase, type, weight]
+      properties:
+        phrase:
+          type: string
+        type:
+          type: string
+          enum: [positive, negative]
+        weight:
+          type: number
+    MovieCompareInput:
+      type: object
+      required: [movieIds]
+      properties:
+        movieIds:
+          type: array
+          minItems: 2
+          maxItems: 2
+          items:
+            type: string
+    MovieComparison:
+      type: object
+      required: [movies, metrics, verdict]
+      properties:
+        movies:
+          type: array
+          items:
+            $ref: "#/components/schemas/Movie"
+        metrics:
+          type: array
+          items:
+            $ref: "#/components/schemas/ComparisonMetric"
+        verdict:
+          type: string
+    ComparisonMetric:
+      type: object
+      required: [label, first, second]
+      properties:
+        label:
+          type: string
+        first:
+          type: number
+        second:
+          type: number
+

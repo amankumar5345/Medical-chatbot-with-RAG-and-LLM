@@ -1,0 +1,54 @@
+Build a modern, stylish frontend for a Medical RAG (Retrieval-Augmented Generation) 
+chatbot application. This is a healthcare/medical Q&A assistant, so the design should 
+feel trustworthy, calm, and clinical — while still looking cutting-edge and premium.
+
+## Visual Theme
+- Color palette: soft clinical blues (#2563EB, #3B82F6, #60A5FA), whites, and light 
+  gray-blue backgrounds (#F0F5FF, #EEF2FF). Use a single accent color (e.g., a soft 
+  teal or mint green) for highlights, success states, and CTAs.
+- Typography: clean, modern sans-serif (e.g., Inter, Manrope, or Plus Jakarta Sans). 
+  Generous letter-spacing on headings for a premium feel.
+- Overall mood: think Apple Health meets a modern AI SaaS product — minimal, 
+  spacious, lots of white/negative space, soft shadows instead of harsh borders.
+
+## Animated / Live Background
+- Add a subtle animated background using soft, slowly-moving gradient blobs (blue/teal, 
+  low opacity, blurred) that drift and morph gently behind the content using CSS 
+  animations or Framer Motion — no distracting movement, just ambient life.
+- Optionally include a very subtle animated grid, particle, or "pulse wave" pattern 
+  (like a heartbeat/EKG line motif) that ties into the medical theme without looking busy.
+
+## Key UI Sections
+1. **Hero/Landing section** — headline introducing the assistant, subheading explaining 
+   RAG-powered accurate medical answers, animated CTA button with hover glow/scale effect.
+2. **Chat interface** — clean chat bubbles (user right-aligned, assistant left-aligned), 
+   typing indicator animation (three pulsing dots), smooth message fade/slide-in on 
+   arrival, auto-scroll to latest message.
+3. **Source citations panel** — since it's RAG-based, show retrieved source snippets 
+   in an expandable/collapsible card next to or below each answer, with a subtle 
+   fade-in animation.
+4. **Sidebar or top nav** — clean, minimal, with a soft blue gradient logo mark, 
+   maybe a subtle pulsing "AI online" status indicator (small green/teal dot).
+5. **Loading/thinking state** — an elegant animated loader while the RAG pipeline 
+   retrieves + generates (e.g., a soft pulsing gradient orb or animated dots, not a 
+   generic spinner).
+
+## Micro-interactions
+- Buttons: smooth hover scale (1.02–1.05x) + subtle shadow lift
+- Cards: gentle hover elevation
+- Page/section transitions: fade + slight upward slide on scroll into view
+- Input box: soft glow/border animation on focus
+
+## Tech preferences
+- React + Tailwind CSS
+- Use Framer Motion for animations (entrance animations, hover states, background blobs)
+- Fully responsive (mobile-first), works well on both desktop and mobile
+- Keep animations performant — no jank, respect prefers-reduced-motion
+
+## Tone
+Professional, trustworthy, and calming — this is a medical tool, so avoid anything 
+gimmicky, overly playful, or dark/aggressive. It should feel like something a doctor's 
+office or telehealth startup would proudly put in front of patients.
+
+Please scaffold the full frontend structure first (components, pages, layout), then 
+implement the hero section, chat interface, and animated background as the first pass.

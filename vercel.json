@@ -1,0 +1,19 @@
+{
+  "buildCommand": "pnpm --filter @workspace/movie-reviewer-analysis run build",
+  "outputDirectory": "artifacts/movie-reviewer-analysis/dist/public",
+  "functions": {
+    "api/index.ts": {
+      "maxDuration": 30
+    }
+  },
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "/api"
+    },
+    {
+      "source": "/((?!api/).*)",
+      "destination": "/index.html"
+    }
+  ]
+}
